@@ -108,29 +108,20 @@ text-transform:uppercase;animation:pulse 1.8s ease-in-out infinite;transition:op
 <path d="M598 456 q-5 -8 0 -14 q5 -6 0 -14" stroke="#aaa" stroke-width="2" fill="none" opacity=".5"><animate attributeName="d" dur="3s" repeatCount="indefinite" values="M598 456 q-5 -8 0 -14 q5 -6 0 -14;M598 456 q5 -8 0 -14 q-5 -6 0 -14;M598 456 q-5 -8 0 -14 q5 -6 0 -14"/></path></g>
 </svg>
 <div id="hint">tap for sound</div>
-<div id="yt" style="position:fixed;right:0;bottom:0;width:200px;height:113px;opacity:.01;pointer-events:none;z-index:-1"></div>
+<audio id="bgm" src="music.mp3" loop preload="auto" playsinline style="display:none"></audio>
 <script>
-/* YouTube IFrame API: Succession main title theme (LlgWqcHXD8w), looped, unmuted on first user gesture */
 (function(){
-var VID='LlgWqcHXD8w',player,ready=false,unlocked=false;window.__ytState='init';
-var tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';document.head.appendChild(tag);
-window.onYouTubeIframeAPIReady=function(){
- player=new YT.Player('yt',{width:200,height:113,videoId:VID,
-  playerVars:{autoplay:1,controls:0,loop:1,playlist:VID,playsinline:1,rel:0,modestbranding:1,disablekb:1,fs:0,iv_load_policy:3,origin:location.origin},
-  events:{onReady:function(){ready=true;window.__ytState='ready';try{player.mute();player.playVideo()}catch(e){}if(unlocked)go()},
-   onStateChange:function(e){window.__ytState=e.data;
-    if(e.data===0){try{player.seekTo(0);player.playVideo()}catch(x){}}
-    if(e.data===1&&unlocked){var h=document.getElementById('hint');if(h)h.classList.add('gone')}},
-   onError:function(e){window.__ytState='error:'+e.data}}});
-};
-function go(){try{player.unMute();player.setVolume(100);player.playVideo();window.__ytUnmuted=true}catch(e){}}
-function gesture(){
- unlocked=true;
- if(ready)go();
- var h=document.getElementById('hint');if(h&&ready)setTimeout(function(){h.classList.add('gone')},600);
-}
-['pointerdown','touchstart','touchend','keydown','click','wheel'].forEach(function(e){window.addEventListener(e,gesture,true)});
-document.addEventListener('visibilitychange',function(){if(!player||!ready)return;try{document.hidden?player.pauseVideo():player.playVideo()}catch(e){}});
+var a=document.getElementById('bgm'),h=document.getElementById('hint');
+var ev=['pointerdown','touchstart','touchend','keydown','click','wheel','scroll','mousemove'];
+function play(){var p=a.play();if(p&&p.catch)p.catch(function(){})}
+a.addEventListener('playing',function(){if(h)h.classList.add('gone');if(!a.muted)ev.forEach(function(e){window.removeEventListener(e,play,true)})});
+a.addEventListener('pause',function(){if(!a.ended)setTimeout(play,300)});
+a.addEventListener('ended',function(){a.currentTime=0;play()});
+a.addEventListener('stalled',play);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)play()});
+window.addEventListener('focus',play);
+ev.forEach(function(e){window.addEventListener(e,play,true)});
+play();
 })();
 </script>
 </body>
